@@ -16,7 +16,7 @@ class WorkoutRepositoryImpl : WorkoutRepository {
     private val workoutSessions = mutableListOf(
         WorkoutSession(
             id = 1,
-            exercise = Exercise(2, "스쿼트", ExerciseCategory.LEGS, Difficulty.BEGINNER, "하체", "", "", "🏋️"),
+            exercise = Exercise(2, "스쿼트", ExerciseCategory.LEGS, listOf(Difficulty.BEGINNER), "하체", "", "", "🏋️"),
             sets = listOf(
                 WorkoutSet(1, 20, 12, true),
                 WorkoutSet(2, 20, 12, true),
@@ -27,7 +27,7 @@ class WorkoutRepositoryImpl : WorkoutRepository {
         ),
         WorkoutSession(
             id = 2,
-            exercise = Exercise(5, "유산소", ExerciseCategory.CARDIO, Difficulty.BEGINNER, "전신", "", "", "🏃"),
+            exercise = Exercise(5, "유산소", ExerciseCategory.CARDIO, listOf(Difficulty.BEGINNER), "전신", "", "", "🏃"),
             sets = listOf(WorkoutSet(1, 0, 30, true)),
             date = LocalDateTime.now().minusDays(2),
             isCompleted = true

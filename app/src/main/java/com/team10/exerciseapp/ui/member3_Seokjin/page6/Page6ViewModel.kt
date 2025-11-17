@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.team10.exerciseapp.data.model.RoutineDay
 import com.team10.exerciseapp.data.model.WorkoutRoutine
 import com.team10.exerciseapp.data.repository.RoutineRepository
+import com.team10.exerciseapp.data.repository.impl.ExerciseRepositoryImpl
 import com.team10.exerciseapp.data.repository.impl.RoutineRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
  * 단일 책임 원칙(SRP): 루틴 상세 정보 관리만 담당
  */
 class Page6ViewModel(
-    private val routineRepository: RoutineRepository = RoutineRepositoryImpl()
+    private val routineRepository: RoutineRepository = RoutineRepositoryImpl(ExerciseRepositoryImpl())
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(Page6UiState())
@@ -47,10 +48,7 @@ class Page6ViewModel(
         }
     }
     
-    init {
-        // 기본으로 5x5 스트렝스 루틴 로드 (ID = 1)
-        loadRoutineDetail(1)
-    }
+
 }
 
 /**

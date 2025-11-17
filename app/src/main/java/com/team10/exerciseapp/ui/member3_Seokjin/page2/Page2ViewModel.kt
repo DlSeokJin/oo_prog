@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.team10.exerciseapp.data.model.Difficulty
 import com.team10.exerciseapp.data.model.WorkoutRoutine
 import com.team10.exerciseapp.data.repository.RoutineRepository
+import com.team10.exerciseapp.data.repository.impl.ExerciseRepositoryImpl
 import com.team10.exerciseapp.data.repository.impl.RoutineRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
  * 단일 책임 원칙(SRP): 루틴 목록 관리만 담당
  */
 class Page2ViewModel(
-    private val routineRepository: RoutineRepository = RoutineRepositoryImpl()
+    private val routineRepository: RoutineRepository = RoutineRepositoryImpl(ExerciseRepositoryImpl())
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(Page2UiState())

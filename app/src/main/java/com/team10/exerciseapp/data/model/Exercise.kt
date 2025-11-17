@@ -8,7 +8,7 @@ data class Exercise(
     val id: Int,
     val name: String,
     val category: ExerciseCategory,
-    val difficulty: Difficulty,
+    val difficulty: List<Difficulty>,
     val targetMuscle: String,
     val description: String = "",
     val imageUrl: String = "",
