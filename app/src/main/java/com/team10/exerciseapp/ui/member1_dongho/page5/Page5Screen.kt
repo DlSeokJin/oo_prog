@@ -88,7 +88,7 @@ fun Page5Screen(
                     ExerciseCard(
                         name = exercise.name,
                         category = exercise.category.displayName,
-                        difficulty = exercise.difficulty.displayName,
+                        difficulty = exercise.difficulty.firstOrNull()?.displayName ?: "초급",
                         emoji = exercise.emoji.ifEmpty { "🏋️" },
                         onClick = { }
                     )

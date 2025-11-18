@@ -1,6 +1,7 @@
 package com.team10.exerciseapp.data.repository.impl
 
 import com.team10.exerciseapp.data.model.*
+import com.team10.exerciseapp.data.repository.ExerciseRepository
 import com.team10.exerciseapp.data.repository.RoutineRepository
 import kotlinx.coroutines.delay
 
@@ -8,117 +9,278 @@ import kotlinx.coroutines.delay
  * 운동 루틴 저장소 구현체
  * 단일 책임 원칙(SRP): 루틴 데이터 관리만 담당
  */
-class RoutineRepositoryImpl : RoutineRepository {
-    
-    // 더미 운동 데이터
-    private val exercises = listOf(
-        Exercise(1, "스쿼트", ExerciseCategory.LEGS, Difficulty.BEGINNER, "하체", "", "", "🏋️"),
-        Exercise(2, "벤치프레스", ExerciseCategory.CHEST, Difficulty.BEGINNER, "가슴", "", "", "💪"),
-        Exercise(3, "데드리프트", ExerciseCategory.BACK, Difficulty.ADVANCED, "등", "", "", "💪"),
-        Exercise(4, "오버헤드 프레스", ExerciseCategory.SHOULDERS, Difficulty.INTERMEDIATE, "어깨", "", "", "💪"),
-        Exercise(5, "바벨 로우", ExerciseCategory.BACK, Difficulty.INTERMEDIATE, "등", "", "", "💪")
-    )
-    
-    // 더미 루틴 데이터
-    private val routines = listOf(
-        WorkoutRoutine(
-            id = 1,
-            name = "5×5 스트렝스",
-            description = "기초 근력 향상을 위한 클래식한 5×5 프로그램입니다.",
-            difficulty = Difficulty.BEGINNER,
-            exercises = listOf(exercises[0], exercises[1], exercises[2]),
-            targetSets = 5,
-            targetReps = 5,
-            estimatedDuration = 45,
-            participantCount = 12349,
-            rating = 4.8f
-        ),
-        WorkoutRoutine(
-            id = 2,
-            name = "3분할 루틴",
-            description = "가슴/등/어깨를 나눠 집중적으로 운동하는 프로그램입니다.",
-            difficulty = Difficulty.INTERMEDIATE,
-            exercises = listOf(exercises[1], exercises[2], exercises[3]),
-            targetSets = 3,
-            targetReps = 10,
-            estimatedDuration = 60,
-            participantCount = 8924,
-            rating = 4.7f
-        ),
-        WorkoutRoutine(
-            id = 3,
-            name = "풀바디 워크아웃",
-            description = "전신을 골고루 발달시키는 균형잡힌 프로그램입니다.",
-            difficulty = Difficulty.ADVANCED,
-            exercises = listOf(exercises[0], exercises[1], exercises[2], exercises[3], exercises[4]),
-            targetSets = 4,
-            targetReps = 8,
-            estimatedDuration = 90,
-            participantCount = 5678,
-            rating = 4.6f
+class RoutineRepositoryImpl(private val exerciseRepository: ExerciseRepository) : RoutineRepository {
+
+    private var routines: List<WorkoutRoutine>? = null
+
+    private suspend fun ensureInitialized() { //이미 초기화 시 아무것도 x
+        if (routines != null) {
+            return
+        }
+
+
+        val allExercises = exerciseRepository.getAllExercises()
+
+        //가슴
+        val beginnerChestExercises = allExercises.filter {
+            it.category == ExerciseCategory.CHEST && it.difficulty.contains(Difficulty.BEGINNER)
+        }
+        val intermediateChestExercises = allExercises.filter {
+            it.category == ExerciseCategory.CHEST && it.difficulty.contains(Difficulty.INTERMEDIATE)
+        }
+        val advancedChestExercises = allExercises.filter {
+            it.category == ExerciseCategory.CHEST && it.difficulty.contains(Difficulty.ADVANCED)
+        }
+
+        //등
+        val beginnerBackExercises = allExercises.filter {
+            it.category == ExerciseCategory.BACK && it.difficulty.contains(Difficulty.BEGINNER)
+        }
+        val intermediateBackExercises = allExercises.filter {
+            it.category == ExerciseCategory.BACK && it.difficulty.contains(Difficulty.INTERMEDIATE)
+        }
+        val advancedBackExercises = allExercises.filter {
+            it.category == ExerciseCategory.BACK && it.difficulty.contains(Difficulty.ADVANCED)
+        }
+
+        //팔 (이두 + 삼두)
+        val beginnerArmsExercises = allExercises.filter {
+            it.category == ExerciseCategory.ARMS && it.difficulty.contains(Difficulty.BEGINNER)
+        }
+        val intermediateArmsExercises = allExercises.filter {
+            it.category == ExerciseCategory.ARMS && it.difficulty.contains(Difficulty.INTERMEDIATE)
+        }
+        val advancedArmsExercises = allExercises.filter {
+            it.category == ExerciseCategory.ARMS && it.difficulty.contains(Difficulty.ADVANCED)
+        }
+
+        //하체
+        val beginnerLegsExercises = allExercises.filter {
+            it.category == ExerciseCategory.LEGS && it.difficulty.contains(Difficulty.BEGINNER)
+        }
+        val intermediateLegsExercises = allExercises.filter {
+            it.category == ExerciseCategory.LEGS && it.difficulty.contains(Difficulty.INTERMEDIATE)
+        }
+        val advancedLegsExercises = allExercises.filter {
+            it.category == ExerciseCategory.LEGS && it.difficulty.contains(Difficulty.ADVANCED)
+        }
+
+        //어깨
+        val beginnerShouldersExercises = allExercises.filter {
+            it.category == ExerciseCategory.SHOULDERS && it.difficulty.contains(Difficulty.BEGINNER)
+        }
+        val intermediateShouldersExercises = allExercises.filter {
+            it.category == ExerciseCategory.SHOULDERS && it.difficulty.contains(Difficulty.INTERMEDIATE)
+        }
+        val advancedShouldersExercises = allExercises.filter {
+            it.category == ExerciseCategory.SHOULDERS && it.difficulty.contains(Difficulty.ADVANCED)
+        }
+
+        routines = listOf(
+            WorkoutRoutine(
+                id = 1,
+                name = "초급자용 가슴 루틴",
+                description = "가슴 근육 발달을 위한 기본 프로그램입니다.",
+                difficulty = Difficulty.BEGINNER,
+                exercises = beginnerChestExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 2,
+                name = "중급자용 가슴 루틴",
+                description = "가슴 근육 발달을 위한 약간 심화 프로그램입니다.",
+                difficulty = Difficulty.INTERMEDIATE,
+                exercises = intermediateChestExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 3,
+                name = "상급자용 가슴 루틴",
+                description = "가슴 근육 발달을 위한 심화 프로그램입니다.",
+                difficulty = Difficulty.ADVANCED,
+                exercises = advancedChestExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 4,
+                name = "초급자용 등 루틴",
+                description = "등 근육 발달을 위한 기본 프로그램입니다.",
+                difficulty = Difficulty.BEGINNER,
+                exercises = beginnerBackExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 5,
+                name = "중급자용 등 루틴",
+                description = "등 근육 발달을 위한 약간 심화 프로그램입니다.",
+                difficulty = Difficulty.INTERMEDIATE,
+                exercises = intermediateBackExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 6,
+                name = "상급자용 등 루틴",
+                description = "등 근육 발달을 위한 심화 프로그램입니다.",
+                difficulty = Difficulty.ADVANCED,
+                exercises = advancedBackExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 7,
+                name = "초급자용 팔 루틴",
+                description = "팔 근육 발달을 위한 기본 프로그램입니다.",
+                difficulty = Difficulty.BEGINNER,
+                exercises = beginnerArmsExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 8,
+                name = "중급자용 팔 루틴",
+                description = "팔 근육 발달을 위한 약간 심화 프로그램입니다.",
+                difficulty = Difficulty.INTERMEDIATE,
+                exercises = intermediateArmsExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 9,
+                name = "상급자용 팔 루틴",
+                description = "팔 근육 발달을 위한 심화 프로그램입니다.",
+                difficulty = Difficulty.ADVANCED,
+                exercises = advancedArmsExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 10,
+                name = "초급자용 하체 루틴",
+                description = "하체 근육 발달을 위한 기본 프로그램입니다.",
+                difficulty = Difficulty.BEGINNER,
+                exercises = beginnerLegsExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 11,
+                name = "중급자용 하체 루틴",
+                description = "하체 근육 발달을 위한 약간 심화 프로그램입니다.",
+                difficulty = Difficulty.INTERMEDIATE,
+                exercises = intermediateLegsExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 12,
+                name = "상급자용 하체 루틴",
+                description = "하체 근육 발달을 위한 심화 프로그램입니다.",
+                difficulty = Difficulty.ADVANCED,
+                exercises = advancedLegsExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 13,
+                name = "초급자용 어깨 루틴",
+                description = "어깨 근육 발달을 위한 기본 프로그램입니다.",
+                difficulty = Difficulty.BEGINNER,
+                exercises = beginnerShouldersExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 14,
+                name = "중급자용 어깨 루틴",
+                description = "어깨 근육 발달을 위한 약간 심화 프로그램입니다.",
+                difficulty = Difficulty.INTERMEDIATE,
+                exercises = intermediateShouldersExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
+            WorkoutRoutine(
+                id = 15,
+                name = "상급자용 어깨 루틴",
+                description = "어깨 근육 발달을 위한 심화 프로그램입니다.",
+                difficulty = Difficulty.ADVANCED,
+                exercises = advancedShouldersExercises,
+                targetSets = 3,
+                targetReps = 12,
+                estimatedDuration = 45,
+                participantCount = 12345,
+                rating = 4.7f
+                ),
         )
-    )
-    
-    // 5x5 스트렝스 루틴의 일별 계획
-    private val routine5x5Days = listOf(
-        RoutineDay(
-            dayNumber = 1,
-            title = "가슴 + 삼두",
-            exercises = listOf(
-                Exercise(1, "벤치프레스", ExerciseCategory.CHEST, Difficulty.BEGINNER, "가슴", "", "", "💪"),
-                Exercise(2, "인클라인 프레스", ExerciseCategory.CHEST, Difficulty.BEGINNER, "가슴", "", "", "💪"),
-                Exercise(3, "딥스", ExerciseCategory.CHEST, Difficulty.INTERMEDIATE, "가슴", "", "", "💪"),
-                Exercise(4, "덤벨 플라이", ExerciseCategory.CHEST, Difficulty.BEGINNER, "가슴", "", "", "💪")
-            ),
-            sets = 5,
-            reps = 5,
-            description = "가슴과 삼두근을 집중적으로 단련하는 날입니다."
-        ),
-        RoutineDay(
-            dayNumber = 2,
-            title = "등 + 이두",
-            exercises = listOf(
-                Exercise(5, "데드리프트", ExerciseCategory.BACK, Difficulty.ADVANCED, "등", "", "", "💪"),
-                Exercise(6, "바벨 로우", ExerciseCategory.BACK, Difficulty.INTERMEDIATE, "등", "", "", "💪"),
-                Exercise(7, "풀업", ExerciseCategory.BACK, Difficulty.INTERMEDIATE, "등", "", "", "💪")
-            ),
-            sets = 5,
-            reps = 5,
-            description = "등과 이두근을 발달시키는 날입니다."
-        ),
-        RoutineDay(
-            dayNumber = 3,
-            title = "하체 + 어깨",
-            exercises = listOf(
-                Exercise(8, "스쿼트", ExerciseCategory.LEGS, Difficulty.BEGINNER, "하체", "", "", "🏋️"),
-                Exercise(9, "레그프레스", ExerciseCategory.LEGS, Difficulty.BEGINNER, "하체", "", "", "🦵"),
-                Exercise(10, "숄더프레스", ExerciseCategory.SHOULDERS, Difficulty.INTERMEDIATE, "어깨", "", "", "💪"),
-                Exercise(11, "레터럴 레이즈", ExerciseCategory.SHOULDERS, Difficulty.BEGINNER, "어깨", "", "", "💪")
-            ),
-            sets = 5,
-            reps = 5,
-            description = "하체와 어깨를 강화하는 날입니다."
-        )
-    )
-    
+    }
+
+
+
     override suspend fun getAllRoutines(): List<WorkoutRoutine> {
-        delay(100)
-        return routines
+        ensureInitialized()
+        return routines!!
     }
-    
+
     override suspend fun getRoutinesByDifficulty(difficulty: Difficulty): List<WorkoutRoutine> {
-        delay(100)
-        return routines.filter { it.difficulty == difficulty }
+        ensureInitialized()
+        return routines!!.filter { it.difficulty == difficulty }
     }
-    
+
     override suspend fun getRoutineById(id: Int): WorkoutRoutine? {
-        delay(100)
-        return routines.find { it.id == id }
+        ensureInitialized()
+        return routines!!.find { it.id == id }
     }
-    
+
     override suspend fun getRoutineDays(routineId: Int): List<RoutineDay> {
-        delay(100)
-        // 현재는 5x5 루틴만 상세 정보 제공
-        return if (routineId == 1) routine5x5Days else emptyList()
+        ensureInitialized()
+        return emptyList()
     }
+
+
 }

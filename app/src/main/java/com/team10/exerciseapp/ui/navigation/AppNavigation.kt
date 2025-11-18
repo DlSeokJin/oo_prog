@@ -34,7 +34,7 @@ fun AppNavigation() {
         composable("page2") {
             Page2Screen(
                 onNavigate = { route -> navController.navigate(route) },
-                onRoutineClick = { routineId -> navController.navigate("page6") }
+                onRoutineClick = { routineId -> navController.navigate("page6/${routineId}") }
             )
         }
         
@@ -61,8 +61,10 @@ fun AppNavigation() {
         }
         
         // Page 6 (팀원 3 - Seokjin) - 루틴 상세
-        composable("page6") {
+        composable("page6/{routineId}") { backStackEntry ->
+            val routineId = backStackEntry.arguments?.getString("routineId")?.toIntOrNull()?:0
             Page6Screen(
+                routineId = routineId,
                 onNavigate = { route -> navController.navigate(route) },
                 onBackClick = { navController.popBackStack() }
             )
